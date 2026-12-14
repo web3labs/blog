@@ -1,0 +1,18 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PostList from '../components/PostList.astro';
+import hero from '../assets/hero.webp';
+import { getPosts } from '../lib/posts';
+import { site } from '../site';
+
+const posts = await getPosts();
+---
+
+<Base>
+  <section class="hero">
+    <Image src={hero} alt="" layout="full-width" loading="eager" />
+    <h1>{site.description}</h1>
+  </section>
+  <PostList posts={posts.slice(0, site.postsPerPage)} current={1} last={Math.ceil(posts.length / site.postsPerPage)} />
+</Base>

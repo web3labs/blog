@@ -1,0 +1,53 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { getCollection, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PostCard from '../components/PostCard.astro';
+import { authorName, formatDate, getPosts, readingTime } from '../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  const pages = await getCollection('pages');
+  return [
+    ...posts.map((post) => ({
+      params: { slug: post.id },
+      props: { entry: post, more: posts.filter((other) => other.id !== post.id).slice(0, 3) },
+    })),
+    ...pages.map((page) => ({ params: { slug: page.id }, props: { entry: page, more: [] } })),
+  ];
+}
+const { entry, more } = Astro.props;
+const { title, description, cover } = entry.data;
+const { Content } = await render(entry);
+const post = entry.collection === 'posts' ? entry : undefined;
+const og = cover && (await getImage({ src: cover, width: 1200, format: 'jpg' }));
+---
+
+<Base
+  {title}
+  {description}
+  image={og?.src}
+  article={post && { published: post.data.date, author: authorName(post.data.author) }}
+>
+  <article class="post" data-pagefind-body>
+    <header>
+      <h1>{title}</h1>
+      {post && (
+        <p class="byline" data-pagefind-ignore>
+          <a href={`/author/${post.data.author}/`}>{authorName(post.data.author)}</a>
+          <span><time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time> · {readingTime(post.body)} min read</span>
+        </p>
+      )}
+    </header>
+    {cover && (
+      <Image class="cover" src={cover} alt="" widths={[600, 900, 1200, 1600]} sizes="(min-width: 1250px) 1200px, 100vw" loading="eager" fetchpriority="high" />
+    )}
+    <div class="prose"><Content /></div>
+  </article>
+  {more.length > 0 && (
+    <section class="wrap more">
+      <h2>Read more</h2>
+      <div class="grid">{more.map((other) => <PostCard post={other} />)}</div>
+    </section>
+  )}
+</Base>

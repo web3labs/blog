@@ -1,0 +1,27 @@
+---
+import PostCard from './PostCard.astro';
+import type { Post } from '../lib/posts';
+
+interface Props {
+  posts: Post[];
+  current: number;
+  last: number;
+}
+const { posts, current, last } = Astro.props;
+const url = (page: number) => (page === 1 ? '/' : `/page/${page}/`);
+const lead = current === 1 ? posts.slice(0, 3) : [];
+---
+
+<div class="wrap feed">
+  {lead.length > 0 && (
+    <div class="lead">{lead.map((post, i) => <PostCard post={post} size={i === 0 ? 'feature' : 'large'} />)}</div>
+  )}
+  <div class="grid">{posts.slice(lead.length).map((post) => <PostCard post={post} />)}</div>
+  {last > 1 && (
+    <nav class="pager" aria-label="Pages">
+      {current > 1 ? <a rel="prev" href={url(current - 1)}>← Newer posts</a> : <span></span>}
+      <span>Page {current} of {last}</span>
+      {current < last ? <a rel="next" href={url(current + 1)}>Older posts →</a> : <span></span>}
+    </nav>
+  )}
+</div>

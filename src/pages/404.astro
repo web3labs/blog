@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import PostCard from '../components/PostCard.astro';
+import { getPosts } from '../lib/posts';
+
+const posts = (await getPosts()).slice(0, 3);
+---
+
+<Base title="Page not found" noindex>
+  <div class="not-found">
+    <h1>Page not found</h1>
+    <p>This address doesn’t match a post. Try the search above, or <a href="/">go to the front page</a>.</p>
+  </div>
+  <section class="wrap more">
+    <h2>Latest posts</h2>
+    <div class="grid">{posts.map((post) => <PostCard {post} />)}</div>
+  </section>
+</Base>

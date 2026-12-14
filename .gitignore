@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+
+# Never commit a Ghost export: it contains member emails and password hashes.
+*.csv
+export.json
+*ghost-archive*/

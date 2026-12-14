@@ -1,0 +1,13 @@
+{
+  "/backup-and-restore-private-blockchain-using-hyperledger-besu": "/how-to-backup-and-restore-private-blockchains-using-hyperledger-besu/",
+  "/blockchain-cross-chain-interoperability-blockchain-networks-connected-by-bridges": "/blockchain-cross-chain-interoperability/",
+  "/web3-labs-joins-hyperledger-foundation-providing-hyperledger-besu-support": "/web3-labs-joins-hyperledger-foundation/",
+  "/web3development/benchmarking-hyperledger-besus-qbft-network-with-hyperledger-caliper": "/blockchain-benchmarking-hyperledger-besu-with-hyperledger-caliper/",
+  "/web3development/hyperledger-web3j-bridging-decentralized-identity-evm": "/hyperledger-web3j-the-bridge-between-decentralized-identity-and-evm/",
+  "/web3development/new-compilation-options-in-web3j-solidity-gradle-plugin": "/how-to-compile-smart-contracts-against-different-evm-versions-using-web3j/",
+  "/web3development/optimizing-gas-in-solidity-smart-contracts": "/optimizing-gas-in-solidity-smart-contracts-choosing-the-right-storage/",
+  "/web3development/upgradable-smart-contracts": "/upgradable-smart-contracts-ensuring-flexibility-in-blockchain-applications/",
+  "/web3development/web3j-project-update-2023": "/web3j-project-update-2023/",
+  "/web3development/what-are-verkle-trees-in-ethereum": "/what-are-verkle-trees-in-ethereum/",
+  "/web3j-open-api": "/web3j-openapi/"
+}

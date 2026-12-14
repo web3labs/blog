@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostCard from '../../components/PostCard.astro';
+import { authorName, getPosts } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return [...new Set(posts.map((post) => post.data.author))].map((author) => ({
+    params: { author },
+    props: { posts: posts.filter((post) => post.data.author === author) },
+  }));
+}
+const { posts } = Astro.props;
+const name = authorName(Astro.params.author);
+---
+
+<Base title={name} description={`Posts by ${name} on the Web3 Labs Blog.`}>
+  <div class="wrap feed">
+    <h1 class="author-name">{name}</h1>
+    <div class="grid">{posts.map((post) => <PostCard {post} />)}</div>
+  </div>
+</Base>

@@ -1,0 +1,68 @@
+<button class="icon-button" type="button" data-search-open aria-label="Search posts">
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+    <circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path>
+  </svg>
+</button>
+<dialog class="search" aria-label="Search posts">
+  <form method="dialog">
+    <input type="search" placeholder="Search posts" aria-label="Search posts" autocomplete="off" spellcheck="false" />
+    <button type="submit">Close</button>
+  </form>
+  <p class="search-status" role="status"></p>
+  <ul></ul>
+</dialog>
+
+<script>
+  // Pagefind builds its index after `astro build`, so search works on the built site, not in `npm run dev`.
+  const dialog = document.querySelector<HTMLDialogElement>('dialog.search')!;
+  const input = dialog.querySelector('input')!;
+  const status = dialog.querySelector('.search-status')!;
+  const list = dialog.querySelector('ul')!;
+  const bundle = '/pagefind/pagefind.js';
+  let pagefind: any;
+  let latest = 0;
+
+  document.querySelector('[data-search-open]')!.addEventListener('click', async () => {
+    dialog.showModal();
+    try {
+      pagefind ??= await import(/* @vite-ignore */ bundle);
+    } catch {
+      status.textContent = 'Search is only available on the built site.';
+    }
+  });
+  dialog.addEventListener('click', (event) => event.target === dialog && dialog.close());
+  dialog.querySelector('form')!.addEventListener('submit', (event) => {
+    // Enter in the box opens the first result; the Close button closes the dialog.
+    if (event.submitter && document.activeElement === input) {
+      event.preventDefault();
+      list.querySelector('a')?.click();
+    }
+  });
+  input.addEventListener('input', async () => {
+    const run = ++latest;
+    const query = input.value.trim();
+    if (!query || !pagefind) {
+      list.replaceChildren();
+      if (pagefind) status.textContent = '';
+      return;
+    }
+    const found = await pagefind.debouncedSearch(query, {}, 150);
+    if (!found || run !== latest) return;
+    const results = await Promise.all(found.results.slice(0, 8).map((result: any) => result.data()));
+    if (run !== latest) return;
+    status.textContent = results.length ? '' : `No posts match “${query}”.`;
+    list.replaceChildren(
+      ...results.map((result) => {
+        const item = document.createElement('li');
+        const link = document.createElement('a');
+        const excerpt = document.createElement('span');
+        link.href = result.url;
+        link.textContent = result.meta.title;
+        excerpt.innerHTML = result.excerpt; // Pagefind escapes the page text and adds only <mark>.
+        link.append(excerpt);
+        item.append(link);
+        return item;
+      }),
+    );
+  });
+</script>
